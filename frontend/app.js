@@ -127,6 +127,7 @@ class GameUI {
         
         this.updateHeader();
         this.renderQuest();
+        this.renderAchievements();
         this.renderCurrentTab();
     }
     
@@ -243,6 +244,36 @@ class GameUI {
             <div class="scene-fact">🎯 Цель: ${s.levels[s.level] ? `вырасти до уровня «${s.levels[s.level].name}»` : 'вы построили торговую сеть, дальше рост прибыли и автоматизация'}.</div>
         </div>`;
         this.renderQuest();
+    }
+
+    renderAchievements() {
+        const s = this.state; if (!s) return;
+        const el = document.getElementById('achievements'); if (!el) return;
+        const next = s.levels[s.level];
+        let goal = '';
+        if (next) {
+            const cashPct = Math.min(100, Math.round(s.cash / next.upgrade_cost * 100));
+            const revPct = Math.min(100, Math.round(s.total_revenue / next.revenue_threshold * 100));
+            const pct = Math.min(cashPct, revPct);
+            goal = `<div class="goal-box"><div class="goal-title">🎯 Цель: «${next.name}» — готово на ${pct}%</div>
+            <div class="goal-bar"><div class="goal-fill" style="width:${pct}%"></div></div>
+            <div class="goal-sub">Касса ${this.formatMoney(s.cash)} из ${this.formatMoney(next.upgrade_cost)} ₽ (${cashPct}%) · Выручка за всё время ${this.formatMoney(s.total_revenue)} из ${this.formatMoney(next.revenue_threshold)} ₽ (${revPct}%). Дальше: покупателей ${next.base_traffic} в день, склад ${next.capacity} шт${next.level===2?', автозаказ':next.level===3?', автопереоценка':', автозаказ без лимита'}.</div></div>`;
+        } else {
+            goal = `<div class="goal-box"><div class="goal-title">🏆 Торговая сеть построена. Дальше: рост прибыли и репутации.</div></div>`;
+        }
+        const auto = (s.automation_rules||[]).some(r => r.enabled);
+        const items = [
+            ['💰','Первая прибыль', s.total_profit > 0],
+            ['🧾','Выручка 100 000 ₽', s.total_revenue >= 100000],
+            ['🏪','Открыт магазин', s.level >= 2],
+            ['🛒','Открыт супермаркет', s.level >= 3],
+            ['🌆','Торговая сеть', s.level >= 4],
+            ['⭐','Репутация 80', s.reputation >= 80],
+            ['🤖','Автоматизация включена', !!auto],
+            ['👛','Забрал деньги себе', s.player_money > 0],
+        ];
+        el.innerHTML = goal + '<div class="ach-row">' + items.map(([icon,name,ok]) =>
+            `<span class="ach ${ok?'ach-on':'ach-off'}" title="${name}">${icon} ${name}</span>`).join('') + '</div>';
     }
 
     renderQuest() {
