@@ -1603,3 +1603,14 @@ tr:hover td { background:#fdf8f0; }
 .ops-pager .btn { padding:10px 20px; border-radius:12px; }
 @media (max-width:1020px) { .reconciliation { grid-template-columns:1fr; } .ops-filters { grid-template-columns:1fr 1fr; } }
 @media (max-width:640px) { .ops-filters { grid-template-columns:1fr; } }
+
+.achievements{margin:10px 0}
+.goal-box{background:linear-gradient(135deg,#fff7e8,#ffe9d2);border:2px solid #f0c48a;border-radius:16px;padding:14px 18px}
+.goal-title{font-size:19px;font-weight:800}
+.goal-bar{height:14px;background:#f3ddc2;border-radius:99px;margin:8px 0;overflow:hidden}
+.goal-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);border-radius:99px;transition:width .4s}
+.goal-sub{font-size:15px;color:#5b4a35}
+.ach-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ach{padding:7px 12px;border-radius:99px;font-size:14px;font-weight:700;border:2px solid #e5d9c5;background:#fff}
+.ach-on{border-color:#86c98f;background:#e9f7ec}
+.ach-off{opacity:.45;filter:grayscale(1)}
