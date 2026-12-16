@@ -257,7 +257,7 @@ class GameUI {
             const pct = Math.min(cashPct, revPct);
             goal = `<div class="goal-box"><div class="goal-title">🎯 Цель: «${next.name}» — готово на ${pct}%</div>
             <div class="goal-bar"><div class="goal-fill" style="width:${pct}%"></div></div>
-            <div class="goal-sub">Касса ${this.formatMoney(s.cash)} из ${this.formatMoney(next.upgrade_cost)} ₽ (${cashPct}%) · Выручка за всё время ${this.formatMoney(s.total_revenue)} из ${this.formatMoney(next.revenue_threshold)} ₽ (${revPct}%). Дальше: покупателей ${next.base_traffic} в день, склад ${next.capacity} шт${next.level===2?', автозаказ':next.level===3?', автопереоценка':', автозаказ без лимита'}.</div></div>`;
+            <div class="goal-sub">Касса ${this.formatMoney(s.cash)} из ${this.formatMoney(next.upgrade_cost)} ₽ (${cashPct}%) · Выручка за всё время ${this.formatMoney(s.total_revenue)} из ${this.formatMoney(next.revenue_threshold)} ₽ (${revPct}%). Дальше: покупателей ${next.base_traffic} в день, склад ${next.capacity} шт${next.id===2?', автозаказ':next.id===3?', автопереоценка':', автозаказ без лимита'}.</div></div>`;
         } else {
             goal = `<div class="goal-box"><div class="goal-title">🏆 Торговая сеть построена. Дальше: рост прибыли и репутации.</div></div>`;
         }
