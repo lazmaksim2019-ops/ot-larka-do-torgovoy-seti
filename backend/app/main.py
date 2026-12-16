@@ -153,6 +153,7 @@ def get_state_response() -> Dict[str, Any]:
             "days_of_stock": round(days_of_stock, 1) if days_of_stock else None,
             "warnings": warnings,
             "base_sell_price": product.base_sell_price,
+            "base_demand": product.base_demand,
             "base_buy_price": product.base_buy_price,
             "shelf_life": product.shelf_life,
             "incoming_qty": get_incoming_product_qty(product.id),
