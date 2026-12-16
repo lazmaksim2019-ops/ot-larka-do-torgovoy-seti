@@ -310,10 +310,15 @@ class GameUI {
     }
 
     neededProducts() {
-        return this.state.products.filter(p => {
-            const daily = p.yesterday_sales || p.qty || 5;
+        // Та же формула, что на сервере в _needed_items: шаг дня и сборщик заказа не противоречат друг другу
+        const s = this.state;
+        const traffic = (s.levels[s.level - 1] || {}).base_traffic || 60;
+        if (s.capacity_total - s.capacity_used <= 0) return [];
+        return s.products.filter(p => {
+            const expected = Math.max(1, Math.round((p.base_demand || 5) * traffic / 60));
+            const daily = Math.min(p.yesterday_sales || expected, Math.round(expected * 1.5));
             const effective = p.qty + (p.incoming_qty || 0);
-            return effective < daily * 2.2;
+            return effective < daily * 2;
         });
     }
 
