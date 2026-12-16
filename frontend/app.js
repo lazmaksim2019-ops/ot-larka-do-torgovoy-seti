@@ -126,6 +126,7 @@ class GameUI {
         if (!this.state) return;
         
         this.updateHeader();
+        this.renderQuest();
         this.renderCurrentTab();
     }
     
