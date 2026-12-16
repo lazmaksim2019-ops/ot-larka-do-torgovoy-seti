@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>От ларька до торговой сети</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232e7d32'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EЛ%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="title">От ларька до торговой сети</h1>
+                <div class="level-progress">
+                    <span class="level-badge" id="levelBadge">Уровень 1: Ларёк</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">До Магазина: выручка 0/200 000 ₽, касса 0/100 000 ₽</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="stat" id="dayStat">
+                    <span class="stat-label">🗓 День</span>
+                    <span class="stat-value" id="dayValue">1</span>
+                    <span class="stat-sub" id="weekdayValue">понедельник</span>
+                </div>
+                <div class="stat" id="cashStat">
+                    <span class="stat-label">💰 Касса, ₽</span>
+                    <span class="stat-value" id="cashValue">100 000 ₽</span>
+                </div>
+                <div class="stat" id="repStat">
+                    <span class="stat-label">⭐ Репутация</span>
+                    <span class="stat-value" id="repValue">50</span>
+                    <div class="rep-bar"><div class="rep-fill" id="repFill" style="width: 50%"></div></div>
+                </div>
+                <div class="stat" id="profitStat">
+                    <span class="stat-label">📈 Прибыль, ₽</span>
+                    <span class="stat-value" id="profitValue">0 ₽</span>
+                </div>
+                <div class="stat" id="playerStat">
+                    <span class="stat-label">👛 Забрал себе, ₽</span>
+                    <span class="stat-value" id="playerValue">0 ₽</span>
+                    <span class="stat-sub">деньги игрока, не кассы</span>
+                </div>
+                <div class="stat" id="capacityStat">
+                    <span class="stat-label">📦 Склад, шт</span>
+                    <span class="stat-value" id="capacityValue">0/450</span>
+                    <span class="stat-sub">остаток + в пути</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-upgrade" id="upgradeBtn" style="display:none">⬆ Перейти на следующий уровень</button>
+                <button class="btn btn-primary btn-large" id="advanceDayBtn">▶ Следующий день</button>
+                <div class="header-small-actions">
+                    <button class="btn btn-secondary btn-small" id="withdrawBtn">💰 Забрать деньги</button>
+                    <button class="btn btn-secondary btn-small" id="bulkDayBtn" title="Сгенерировать операции за несколько дней">⏩ +7 дней</button>
+                    <button class="btn btn-secondary btn-small" id="newGameBtn" title="Новая игра">↺ Новая игра</button>
+                    <button class="btn btn-secondary btn-small" id="resetAdaptationBtn" title="Сброс адаптации">Сброс адаптации</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <details class="howto" id="howto">
+                        <summary>❓ Как играть: суть за полминуты</summary>
+                        <div class="howto-body">
+                            <p><b>Цель:</b> вырасти из ларька в магазин, супермаркет и торговую сеть. Зарабатываете на разнице между закупочной и продажной ценой.</p>
+                            <p><b>Один ход = один торговый день.</b> Кнопка «Следующий день» запускает торговлю: приходят покупатели, товар продаётся по вашим ценам, деньги падают в кассу, списывается аренда, приезжают заказы. После хода открывается отчёт дня.</p>
+                            <p><b>Цены это ваш рычаг.</b> Дороже: наценка больше, но покупают меньше. Дешевле: продаётся быстрее, но прибыль с штуки меньше и полки пустеют.</p>
+                            <p><b>Заказывайте заранее.</b> Товар едет 1-2 дня. Если ждать пустых полок, день пройдёт без продаж. Кнопка «Заказать недостающее» собирает заказ, а оплачиваете вы сами после проверки количеств и поставщика.</p>
+                            <p><b>Рост даёт масштаб:</b> больше покупателей и склад, а ещё автоматизация, которая заказывает товар и поправляет цены сама.</p>
+                        </div>
+                    </details>
+                    <div class="quest" id="quest"></div>
+            <nav class="tabs" id="tabs">
+                <button class="tab active" data-tab="shop">🏪 Магазин</button>
+                <button class="tab" data-tab="orders">🚚 Закупки</button>
+                <button class="tab" data-tab="analytics">📊 Аналитика</button>
+                <button class="tab" data-tab="operations">🧾 Операции</button>
+                <button class="tab" data-tab="automation">🤖 Автоматизация</button>
+                <button class="tab" data-tab="adaptation">🧠 Адаптация</button>
+                <button class="tab" data-tab="assistant">💡 Помощник</button>
+            </nav>
+
+            <div class="tab-content">
+                <section class="tab-panel active" id="shopPanel">
+                    <div class="scene" id="scene"></div>
+                    <button class="reorder-btn" id="reorderBtn" style="display:none"></button>
+                    <div class="shop-filters">
+                        <input type="search" id="productSearch" placeholder="Поиск товара по названию">
+                        <select id="productCategory"><option value="">Все категории</option></select>
+                    </div>
+                    <div class="products-grid" id="productsGrid"></div>
+                </section>
+
+                <section class="tab-panel" id="ordersPanel">
+                    <div class="panel-head"><h2>🚚 Закупки</h2><p>Выберите поставщика и закажите товар. Или нажмите «Заказать всё недостающее» во вкладке «Магазин», и заказ соберётся сам.</p></div>
+                    <div class="suppliers-section">
+                        <h3>Поставщики: кто дешевле, кто быстрее</h3>
+                        <div class="suppliers-grid" id="suppliersGrid"></div>
+                    </div>
+                    <div class="order-form-section">
+                        <h3>🧾 Новый заказ вручную</h3>
+                        <form id="orderForm" class="order-form">
+                            <div class="form-row">
+                                <select id="orderSupplier" required>
+                                    <option value="">Выберите поставщика</option>
+                                </select>
+                                <span class="supplier-info" id="supplierInfo"></span>
+                            </div>
+                            <div class="order-items" id="orderItems"></div>
+                            <div class="order-summary">
+                                <span>Итого: <span id="orderTotal">0</span> ₽</span>
+                                <span class="min-order" id="minOrderInfo"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="submitOrderBtn">💳 Оплатить и отправить заказ</button>
+                        </form>
+                    </div>
+                    <div class="active-orders-section">
+                        <h3>🛣 Заказы в пути</h3>
+                        <div class="orders-list" id="activeOrdersList"></div>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="analyticsPanel">
+                    <div class="panel-head"><h2>📊 Аналитика</h2><p>Как растут касса и прибыль, что продаётся и где теряются деньги.</p></div>
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <h3>💰 Касса и чистая прибыль</h3>
+                            <canvas id="chartCashProfit" width="800" height="300"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>📈 Выручка по дням</h3>
+                            <canvas id="chartRevenue" width="800" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="reports-table-section">
+                        <h3>🗓 Дневные отчёты</h3>
+                        <div class="table-wrapper">
+                            <table id="reportsTable">
+                                <thead>
+                                    <tr>
+                                        <th>🗓 День</th>
+                                        <th>Событие</th>
+                                        <th>Поток</th>
+                                        <th>Выручка</th>
+                                        <th>Себестоим.</th>
+                                        <th>Аренда</th>
+                                        <th>Списания</th>
+                                        <th>Чистая прибыль</th>
+                                        <th>Продано</th>
+                                        <th>Упущено</th>
+                                        <th>⭐ Репутация</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="pnl-section">
+                        <h3>🏆 Итоги за всё время</h3>
+                        <div class="pnl-grid" id="pnlGrid"></div>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="operationsPanel">
+                    <div class="panel-head"><h2>🧾 История операций</h2><p>Каждая продажа, поставка и расход одной строкой. Итоги сверяются автоматически.</p></div>
+                    
+                    <div class="reconciliation" id="reconciliation"></div>
+                    <div class="ops-filters">
+                        <input type="search" id="opsSearch" placeholder="Поиск по операциям">
+                        <select id="opsType">
+                            <option value="">Все типы</option>
+                            <option value="sale">Продажи</option>
+                            <option value="order_payment">Оплата заказов</option>
+                            <option value="delivery">Поставки</option>
+                            <option value="writeoff">Списания</option>
+                            <option value="rent">Аренда</option>
+                            <option value="withdraw">Вывод игроку</option>
+                            <option value="upgrade">Расширение</option>
+                            <option value="order_refund">Возвраты</option>
+                        </select>
+                        <select id="opsProduct"><option value="">Все товары</option></select>
+                        <select id="opsStore">
+                            <option value="">Все магазины</option>
+                            <option>Ларёк</option><option>Магазин</option>
+                            <option>Супермаркет</option><option>Торговая сеть</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="opsTable">
+                            <thead><tr>
+                                <th>🗓 День</th><th>Тип</th><th>🏪 Магазин</th><th>Товар</th>
+                                <th>Кол-во</th><th>Цена</th><th>Сумма</th>
+                                <th>Деньги</th><th>Остаток</th><th>Комментарий</th>
+                            </tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="ops-pager">
+                        <button class="btn btn-secondary btn-small" id="opsPrev">Назад</button>
+                        <span id="opsPageInfo"></span>
+                        <button class="btn btn-secondary btn-small" id="opsNext">Вперёд</button>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="automationPanel">
+                    <div class="panel-head"><h2>🤖 Автоматизация</h2><p>Рутина, которую магазин делает сам: заказывает товар и поправляет цены. Открывается с ростом бизнеса.</p></div>
+                    <div class="automation-info" id="automationInfo"></div>
+                    <div class="automation-rules" id="automationRules"></div>
+                    <div class="automation-log">
+                        <h3>📜 Что автоматизация уже сделала</h3>
+                        <div id="automationLog"></div>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="adaptationPanel">
+                    <div class="panel-head"><h2>🧠 Адаптация спроса</h2><p>Покупатели привыкают к вашему магазину. Система замечает это и меняет спрос, а вы видите каждое изменение и его причину.</p></div>
+                    <div class="adaptation-explanation">
+                        <h3>Как это работает</h3>
+                        <p>Система отслеживает спрос по категориям и корректирует веса:</p>
+                        <ul>
+                            <li>Упущенные продажи + распродано &gt;80% остатка → вес +0.04 (покупатели привыкают ходить за этим к вам)</li>
+                            <li>Распродано &lt;25% при цене выше базовой → вес -0.03</li>
+                            <li>Распродано 40-80% → вес медленно возвращается к 1.0 (±0.01)</li>
+                        </ul>
+                        <p>Пределы веса: 0.6 - 1.6. Влияет на расчёт спроса.</p>
+                    </div>
+                    <div class="adaptation-weights" id="adaptationWeights"></div>
+                    <div class="adaptation-log">
+                        <h3>📜 История изменений</h3>
+                        <div id="adaptationLog"></div>
+                    </div>
+                    <button class="btn btn-secondary" id="resetAdaptationPanelBtn">Сбросить веса к 1.0</button>
+                </section>
+
+                <section class="tab-panel" id="assistantPanel">
+                    <div class="panel-head"><h2>💡 Помощник</h2><p>Советы по цифрам вашего магазина: что заканчивается, где малая наценка и где деньги лежат в товаре.</p></div>
+                    <div class="recommendations" id="recommendations"></div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>Сид игры: <span id="seedValue">42</span></span>
+            <span>Версия 1.0</span>
+        </footer>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal modal-wide">
+            <h3 id="reportTitle">Итоги дня</h3>
+            <div id="reportBody"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="reportClose">Понятно, дальше</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal">
+            <h3>Забрать заработанное себе</h3>
+            <p id="withdrawInfo"></p>
+            <label>Сумма, ₽ <input type="number" id="withdrawAmount" min="1" step="100"></label>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="withdrawCancel">Отмена</button>
+                <button class="btn btn-primary" id="withdrawConfirm">Забрать</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <h3 id="modalTitle">Подтверждение</h3>
+            <p id="modalText"></p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="modalCancel">Отмена</button>
+                <button class="btn btn-primary" id="modalConfirm">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
